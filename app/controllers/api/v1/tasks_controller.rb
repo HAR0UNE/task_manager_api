@@ -1,10 +1,16 @@
 class Api::V1::TasksController < ApplicationController
   before_action :authenticate_user!
-  before_action :set_project
+  before_action :set_project, except: [:index]
   before_action :set_task, only: [:show, :update, :destroy]
 
   def index
-    render json: TaskSerializer.new(@project.tasks).serializable_hash.to_json
+    if params[:project_id]
+      set_project
+      tasks = @project.tasks
+    else
+      tasks = current_user.tasks
+    end
+    render json: TaskSerializer.new(tasks).serializable_hash.to_json
   end
 
   def show
